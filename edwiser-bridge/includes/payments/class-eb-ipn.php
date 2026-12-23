@@ -121,7 +121,7 @@ class Eb_Ipn {
 
 			$this->bridge_logger->add( 'payment', 'Receiver Email: ' . $post_receiver_email . 'Valid Receiver Email? :' . ( ( $post_receiver_email === $seller_email ) ? 'YES' : 'NO' ) );
 
-			if ( $post_receiver_email !== $seller_email ) {
+			if ( strtolower( trim( $post_receiver_email ) ) !== strtolower( trim( $seller_email ) ) ) {
 				if ( ! empty( $your_notification_email_address ) ) {
 					wp_mail(
 						$your_notification_email_address,
@@ -132,6 +132,8 @@ class Eb_Ipn {
 				} else {
 					$this->bridge_logger->add( 'payment', 'Warning! notification email not set' );
 				}
+				$this->bridge_logger->add( 'payment', 'WARNING ! Receiver email does not match seller email. Rejecting IPN. Exiting!!!' );
+				exit( 0 );
 			}
 
 			$post_payment_status = isset( $post_data['payment_status'] ) ? sanitize_text_field( wp_unslash( $post_data['payment_status'] ) ) : '';
